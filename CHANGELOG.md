@@ -15,6 +15,20 @@ Two version numbers appear in the source and should not be confused:
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- **Expired results are removed on every request.** Result files older than one hour were
+  removed only when someone started a new run, so on a quiet day they could stay on the
+  server well beyond the hour. Every request to the site, including page views and
+  downloads, now removes them. The README describes a cron job that enforces the hour on a
+  server with no traffic.
+- **Privacy notice corrected.** The notice said that no cookies are set and that uploads are
+  not retained after the browser session ends. It now states that one technically necessary
+  session cookie is set, that uploaded files are deleted once processing ends, and that
+  results are kept for download for up to one hour.
+
 ## [1.2.1] — 2026-10-15
 
 Archived on Zenodo (doi:10.5281/zenodo.23398641).

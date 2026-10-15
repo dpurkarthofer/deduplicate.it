@@ -64,7 +64,7 @@ a{color:#2563eb}
 
 <div class="card" id="access-stats">
   <h2>Access statistics</h2>
-  <p class="info">The hosting provider collects standard server access logs (e.g. requested URL, timestamp, browser type, referring page, and truncated or anonymised IP address) for the purpose of service operation and security. No personal profile is created, no cookies are set by this website, and no third-party analytics services are used. Uploaded references are processed entirely server-side and are not retained after the browser session ends.</p>
+  <p class="info">The hosting provider collects standard server access logs (e.g. requested URL, timestamp, browser type, referring page, and truncated or anonymised IP address) for the purpose of service operation and security. No personal profile is created and no third-party analytics services are used. The website sets a single session cookie, which is technically necessary to deliver your results to you and is deleted when you close your browser. Uploaded references are processed on the server; the uploaded files are deleted as soon as processing ends. The results are stored temporarily so that you can download them, and are deleted when you start a new run or automatically after one hour.</p>
   <p class="info" style="margin-top:.7rem">The legal basis for this processing is the legitimate interest of operating a secure and functional web service (GDPR Art. 6(1)(f)).</p>
 </div>
 

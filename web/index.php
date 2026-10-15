@@ -21,6 +21,13 @@ session_start();
 @set_time_limit(120);
 @ini_set('memory_limit', '256M');
 
+// Result files older than RESULT_TTL are removed at the start of every request,
+// including page views and downloads, so an expired download finds nothing.
+// Declared here because the download handler below runs before the RESULT FILES
+// section.
+const RESULT_TTL = 3600;   // seconds; the expiry message in the download handler and legal.php say "one hour"
+sweep_results();
+
 // ── View handlers (inline, no download prompt) ───────────────────────────────
 if (isset($_GET['view']) && !empty($_SESSION['dedup_token'])) {
     if (($_GET['tok'] ?? '') !== $_SESSION['dedup_token']) {
@@ -170,11 +177,11 @@ function dbg(string $msg): void {
 // RESULT FILES
 // Each run writes its outputs to its own directory in the system temp dir,
 // named after the run's random token. A new run removes the previous run of the
-// same session, and every run removes directories older than RESULT_TTL, so
-// uploaded references are not kept on the server beyond that.
+// same session, and every request removes directories older than RESULT_TTL
+// (see the top of this file), so uploaded references are not kept on the server
+// beyond that. Without any request nothing is swept; a cron job can enforce the
+// limit on an idle server (README).
 // ═══════════════════════════════════════════════════════════════════════════
-
-const RESULT_TTL = 3600;   // seconds; the expiry message in the download handler says "one hour"
 
 function results_dir(string $tok): string {
     // The token is generated server-side, but reduce it to hex anyway so the
@@ -1460,7 +1467,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tok = bin2hex(random_bytes(16));
             $dir = results_dir($tok);
             try {
-                sweep_results();
                 if (!@mkdir($dir, 0700)) throw new RuntimeException('Could not store the results.');
                 dbg('starting deduplication of ' . count($uploaded) . ' file(s)');
                 $results = run_deduplication($uploaded, $dir);

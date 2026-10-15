@@ -34,7 +34,9 @@ sending them, which needs PHP's zlib extension; without it, files are uploaded u
 
 Results are written to PHP's temporary directory (`sys_get_temp_dir()`), which must be
 writable. Each run gets its own folder, removed when the same browser session runs again
-or once it is an hour old.
+or, once it is an hour old, by the next request to the site. A server that receives no
+requests sweeps nothing; to enforce the hour there as well, add an hourly cron job that
+deletes `ddi-*` entries older than 60 minutes from that directory.
 
 ### `deduplicate_it/` — Python command-line tool
 No external dependencies (Python standard library only). Requires Python 3.11 or newer.
