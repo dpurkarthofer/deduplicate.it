@@ -15,7 +15,9 @@ Two version numbers appear in the source and should not be confused:
 
 ---
 
-## [Unreleased]
+## [1.2.2] — 2026-12-24
+
+Archived on Zenodo (doi:10.5281/zenodo.25585167).
 
 A web-edition release. Files can be added to the upload one at a time, expired results
 are removed on every request, the MEDLINE download works again, and the privacy notice is
