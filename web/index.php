@@ -1559,6 +1559,9 @@ header p{color:#555;font-size:.95rem;margin-top:.3rem}
 .fi:last-child{border-bottom:none}
 .fi-name{flex:1;color:#333}
 .fi-size{color:#aaa;font-size:.78rem}
+.fi-rm{border:none;background:none;color:#aaa;cursor:pointer;font-size:1.05rem;
+       line-height:1;padding:0 .25rem}
+.fi-rm:hover{color:#b91c1c}
 .prio-note{font-size:.78rem;color:#999;margin-top:.6rem}
 
 /* buttons */
@@ -1844,6 +1847,8 @@ a{color:#5b8de0}
       <p style="margin-top:.5rem;font-size:.75rem;color:#aaa">MEDLINE (.txt, .nbib) &middot; RIS (.ris) &middot; WoS (.ciw, .txt) &middot; BibTeX (.bib) &middot; CSV/TSV (.csv, .tsv)</p>
     </div>
     <div id="file-list"></div>
+    <p class="prio-note" id="prio-note" hidden>Files are read in alphabetical order. Where two copies of a
+      reference both have an abstract, or neither has, the copy from the file higher in this list is kept.</p>
     <div style="margin-top:.7rem">
       <button type="submit" class="btn btn-primary" id="sub" disabled>Deduplicate</button>
     </div>
@@ -1927,22 +1932,94 @@ const drp = document.getElementById('drop');
 const frm = document.getElementById('frm');
 const spn = document.getElementById('spinner');
 
-function render(files) {
-  lst.innerHTML = '';
-  if (!files || !files.length) { sub.disabled = true; return; }
+// Files can be added in several goes, by dropping or by browsing, and build up
+// one list; the cross takes a file out again. The list is kept in alphabetical
+// order of file name, as the command-line edition reads its folder, so which
+// copy of a duplicate is kept does not depend on the order files were added.
+// A different file with the name of one already listed is refused: the server
+// tells files apart by name (priority, per-database counts).
+let picked = [];
+let canSet = true;   // false if this browser cannot set the input's files
+
+function sameFile(a, b) {
+  return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+}
+
+function listNote(msg) {
+  const box = document.getElementById('upload-err');
+  box.textContent = msg ? '\u26a0 ' + msg : '';
+  box.hidden = !msg;
+}
+
+// Puts the list into the form's file input, so that a plain form post (used
+// where the browser cannot compress) sends all of it.
+function sync() {
+  try {
+    const t = new DataTransfer();
+    for (const f of picked) t.items.add(f);
+    fi.files = t.files;
+  } catch (_) { canSet = false; }
+}
+
+function addFiles(files) {
+  if (!files || !files.length) { sync(); return; }   // e.g. the file dialog was cancelled
+  if (!canSet) { picked = Array.from(files); render(); return; }
+  const refused = [];
   for (const f of files) {
+    const had = picked.find(p => p.name === f.name);
+    if (!had) picked.push(f);
+    else if (!sameFile(had, f) && !refused.includes(f.name)) refused.push(f.name);
+  }
+  picked.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  sync();
+  render();
+  listNote(refused.length
+    ? (refused.length === 1 ? 'A different file named \u201c' + refused[0] + '\u201d is'
+                            : 'Different files named \u201c' + refused.join('\u201d, \u201c') + '\u201d are')
+      + ' already in the list, so ' + (refused.length === 1 ? 'it was' : 'they were')
+      + ' not added. Please rename one of them and add it again.'
+    : '');
+}
+
+function removeFile(i) {
+  picked.splice(i, 1);
+  sync();
+  render();
+  listNote('');
+}
+
+function render() {
+  lst.innerHTML = '';
+  picked.forEach((f, i) => {
     const sz = f.size < 1024 ? f.size + ' B'
              : f.size < 1048576 ? (f.size/1024).toFixed(1) + ' KB'
              : (f.size/1048576).toFixed(1) + ' MB';
     const d = document.createElement('div');
     d.className = 'fi';
-    d.innerHTML = `<span class="fi-name">${f.name}</span><span class="fi-size">${sz}</span>`;
+    const n = document.createElement('span');
+    n.className = 'fi-name';
+    n.textContent = f.name;
+    const z = document.createElement('span');
+    z.className = 'fi-size';
+    z.textContent = sz;
+    d.append(n, z);
+    if (canSet) {
+      const x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'fi-rm';
+      x.textContent = '\u00d7';
+      x.title = 'Remove';
+      x.setAttribute('aria-label', 'Remove ' + f.name);
+      x.addEventListener('click', () => removeFile(i));
+      d.appendChild(x);
+    }
     lst.appendChild(d);
-  }
-  sub.disabled = false;
+  });
+  sub.disabled = picked.length === 0;
+  document.getElementById('prio-note').hidden = picked.length < 2;
 }
 
-fi.addEventListener('change', () => render(fi.files));
+fi.addEventListener('change', () => addFiles(fi.files));
 
 function toggleMore() {
   const el  = document.getElementById('more-dl');
@@ -1963,10 +2040,7 @@ function toggleMore() {
 }));
 drp.addEventListener('drop', ev => {
   const dt = ev.dataTransfer;
-  if (dt && dt.files.length) {
-    try { const t = new DataTransfer(); for (const f of dt.files) t.items.add(f); fi.files = t.files; } catch(_) {}
-    render(dt.files);
-  }
+  if (dt && dt.files.length) addFiles(dt.files);
 });
 
 // The host drops request bodies above roughly 25 MB without an answer, which
@@ -2001,7 +2075,7 @@ async function gzip(file) {
 }
 
 frm.addEventListener('submit', async ev => {
-  const files = Array.from(fi.files);
+  const files = canSet ? picked.slice() : Array.from(fi.files);
   const raw   = files.reduce((s, f) => s + f.size, 0);
   document.getElementById('upload-err').hidden = true;
 
