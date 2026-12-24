@@ -781,7 +781,7 @@ function parse_csv_file(string $content, string $filename): array {
 
     $headers = null;
     $records = [];
-    while (($row = fgetcsv($fh, 0, $sep)) !== false) {
+    while (($row = fgetcsv($fh, 0, $sep, escape: '\\')) !== false) {
         if ($headers === null) {
             $headers = array_map(fn($h) => strtolower(trim((string)($h ?? ''))), $row);
             continue;
@@ -977,7 +977,7 @@ function write_dedup_csv(array $recs, $fh): void {
     $cols = ['record_type','title','authors','year','journal','volume','issue',
              'start_page','end_page','doi','issn','abstract','keywords',
              'accession_number','url','source_file','source_format'];
-    fputcsv($fh, $cols);
+    fputcsv($fh, $cols, escape: '\\');
     foreach ($recs as $rec) {
         $f = $rec['ris_fields'];
         fputcsv($fh, [
@@ -998,7 +998,7 @@ function write_dedup_csv(array $recs, $fh): void {
             $f['UR'][0] ?? ($f['L2'][0] ?? ''),
             $rec['source_file'],
             $rec['source_format'],
-        ]);
+        ], escape: '\\');
     }
 }
 
@@ -1314,11 +1314,11 @@ function run_deduplication(array $uploaded_files, string $out_dir): array {
                  'kept_raw_doi','kept_norm_doi','kept_norm_title',
                  'kept_has_abstract','kept_title'];
     $fh = $open('excluded_duplicates.csv');
-    fputcsv($fh, $csv_cols);
+    fputcsv($fh, $csv_cols, escape: '\\');
     foreach ($excluded_rows as $row) {
         $out = [];
         foreach ($csv_cols as $col) $out[] = (string)($row[$col] ?? '');
-        fputcsv($fh, $out);
+        fputcsv($fh, $out, escape: '\\');
     }
     fclose($fh);
 
@@ -1342,11 +1342,11 @@ function run_deduplication(array $uploaded_files, string $out_dir): array {
     $col_cols = ['norm_doi','norm_title','raw_title','source_file','source_format',
                  'n_titles_this_doi','in_deduplicated_output'];
     $fh2 = $open('doi_collisions.csv');
-    fputcsv($fh2, $col_cols);
+    fputcsv($fh2, $col_cols, escape: '\\');
     foreach ($collision_rows as $row) {
         $out = [];
         foreach ($col_cols as $col) $out[] = (string)($row[$col] ?? '');
-        fputcsv($fh2, $out);
+        fputcsv($fh2, $out, escape: '\\');
     }
     fclose($fh2);
 
