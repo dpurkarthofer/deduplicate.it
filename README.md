@@ -115,7 +115,7 @@ the release version, so 1.2.1 means the same algorithm in both.
 ## License
 
 Copyright 2025 David Purkarthofer and Sebastian Labenbacher.
-Apache License 2.0 — see [LICENSE](LICENSE).
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Citation
 
