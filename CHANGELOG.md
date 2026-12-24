@@ -7,7 +7,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Two version numbers appear in the source and should not be confused:
 
-- the **release version** (`1.2.1`), which this file tracks;
+- the **release version** (`1.2.2`), which this file tracks;
 - the **algorithm generation** (`v6`), which names the deduplication logic — the compound
   key of (normalised DOI, normalised title) and the title-normalisation pipeline. The
   algorithm generation changes only when deduplication decisions change, and it has not
@@ -17,8 +17,25 @@ Two version numbers appear in the source and should not be confused:
 
 ## [Unreleased]
 
+A web-edition release. Files can be added to the upload one at a time, expired results
+are removed on every request, and the privacy notice is corrected. The licence file now holds
+the verbatim Apache License text. The algorithm generation is still v6, and the command-line
+edition is unchanged apart from the version string.
+
 ### Changed
 
+- **Files can be added one at a time.** Each drop or file selection used to replace the
+  files chosen before, so files from several databases had to be dropped together. They now
+  build up one list, and each file can be taken out again. A different file with the same
+  name as one already in the list is refused with a message, because the server tells files
+  apart by name.
+- **The web edition reads files in alphabetical order of name**, as the command-line edition
+  does. The file order is the tie-break between two copies of a reference that both have an
+  abstract or both lack one: the copy from the file that comes first is kept. Before, the
+  order was whatever the browser passed on. Counts are unchanged, but with the same files a
+  run can keep a different, equally complete copy than an earlier release did. To prefer one
+  database's records, give its file a name that sorts first. A line under the file list now
+  says so.
 - **Expired results are removed on every request.** Result files older than one hour were
   removed only when someone started a new run, so on a quiet day they could stay on the
   server well beyond the hour. Every request to the site, including page views and
@@ -28,6 +45,16 @@ Two version numbers appear in the source and should not be confused:
   not retained after the browser session ends. It now states that one technically necessary
   session cookie is set, that uploaded files are deleted once processing ends, and that
   results are kept for download for up to one hour.
+- **Licence text.** `LICENSE` held a paraphrase of the Apache License 2.0; it now holds the
+  verbatim text. The copyright line moves to a new `NOTICE` file. The licence itself is
+  unchanged.
+
+### Fixed
+
+- **No deprecation notices on PHP 8.4 and later.** PHP 8.4 deprecates writing and reading
+  CSV without naming the escape character. On a server that displays notices, they appeared
+  above the results page. The escape character is now passed explicitly, unchanged from
+  before, so every output file stays byte-identical.
 
 ## [1.2.1] — 2026-10-15
 
