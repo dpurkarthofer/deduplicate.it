@@ -68,9 +68,11 @@ if (isset($_GET['download']) && !empty($_SESSION['dedup_token'])) {
                . "Please run the deduplication again.\n";
             exit;
         }
+        // No Content-Length: the host compresses some types (text/plain) on the way
+        // out but kept a Content-Length of the uncompressed size, so browsers saw the
+        // response end early and failed the download (MEDLINE .txt).
         header("Content-Type: $ctype");
         header("Content-Disposition: attachment; filename=\"$fname\"");
-        header('Content-Length: ' . filesize($path));
         readfile($path);
         exit;
     }
@@ -876,8 +878,9 @@ function load_file(string $path, string $filename): array {
     $fmt = detect_format($sample);
     if ($fmt === 'pubmed_summary') {
         return [[], 'PubMed Summary',
-            'PubMed Summary format is not supported. Please export from PubMed using '
-            . 'MEDLINE format (.txt or .nbib) or as RIS — both work correctly.'];
+            'PubMed Summary format is not supported: it does not hold the tagged fields '
+            . 'that deduplication needs. In PubMed, choose Save with Format "PubMed" (a .txt '
+            . 'file), or Send to > Citation manager (a .nbib file).'];
     }
     if ($fmt === 'unknown') {
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
