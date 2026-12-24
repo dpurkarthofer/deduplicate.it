@@ -893,7 +893,8 @@ def _run(args):
         print(f'  {bn}')
         if fmt == 'pubmed_summary':
             print(f'  WARNING: PubMed Summary format is not supported.')
-            print(f'           Please export from PubMed using MEDLINE (.txt / .nbib) or RIS instead.')
+            print(f'           In PubMed, choose Save with Format "PubMed" (a .txt file),')
+            print(f'           or Send to > Citation manager (a .nbib file).')
             print(f'           This file has been skipped.')
             continue
         file_priority[bn] = len(file_priority)

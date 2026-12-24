@@ -18,9 +18,10 @@ Two version numbers appear in the source and should not be confused:
 ## [Unreleased]
 
 A web-edition release. Files can be added to the upload one at a time, expired results
-are removed on every request, and the privacy notice is corrected. The licence file now holds
-the verbatim Apache License text. The algorithm generation is still v6, and the command-line
-edition is unchanged apart from the version string.
+are removed on every request, the MEDLINE download works again, and the privacy notice is
+corrected. The licence file now holds the verbatim Apache License text. The algorithm
+generation is still v6, and the command-line edition is unchanged apart from the version string
+and the wording of one warning.
 
 ### Changed
 
@@ -48,9 +49,17 @@ edition is unchanged apart from the version string.
 - **Licence text.** `LICENSE` held a paraphrase of the Apache License 2.0; it now holds the
   verbatim text. The copyright line moves to a new `NOTICE` file. The licence itself is
   unchanged.
+- **Clearer advice for PubMed Summary files**, in both editions. The warning recommended
+  "MEDLINE format … or RIS", but PubMed's menus call the tagged format "PubMed" and offer no
+  RIS export. It now says to choose Save with Format "PubMed" (a .txt file), or Send to >
+  Citation manager (a .nbib file).
 
 ### Fixed
 
+- **The MEDLINE (.txt) download failed in browsers.** The host compresses plain-text
+  responses but kept the length of the uncompressed file in the response, so browsers saw
+  the download end early and reported a broken connection. Downloads no longer state their
+  length. The files themselves are unchanged.
 - **No deprecation notices on PHP 8.4 and later.** PHP 8.4 deprecates writing and reading
   CSV without naming the escape character. On a server that displays notices, they appeared
   above the results page. The escape character is now passed explicitly, unchanged from
